@@ -1,0 +1,6 @@
+# These are all made by the scripts in hydraulics/, so nobody needs to read them line by line.
+# GitHub will collapse them in diffs and leave them out of the language stats.
+maitighar.js linguist-generated=true
+hydraulics.js linguist-generated=true
+hydraulics/shutoff-reference.inp linguist-generated=true
+hydraulics/shutoff-reference.rpt linguist-generated=true

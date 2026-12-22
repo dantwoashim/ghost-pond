@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>Ghost Pond · Maitighar Storm Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="maitighar.js"></script>
+  <script defer src="hydraulics.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Ghost Pond</div>
+    <div class="location">Maitighar <span> / </span> Kathmandu</div>
+    <button id="presentation" class="quiet" type="button">Present <span class="expand" aria-hidden="true"></span></button>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">MAITIGHAR STORM LAB</p>
+        <h1 id="title">Give the monsoon <br>room to wait.</h1>
+        <p class="dek">Three Kathmandu sites share one drain. A rain warning empties their tanks. When the drain rises, they hold.</p>
+      </div>
+      <form id="controls" class="controls">
+        <div class="field">
+          <label for="storm">Storm</label>
+          <select id="storm">
+            <option value="two">Two-peak monsoon</option>
+            <option value="long">Sustained monsoon</option>
+            <option value="light">Passing shower</option>
+          </select>
+        </div>
+        <div class="field fill">
+          <label for="fill">Starting fill (%)</label>
+          <input id="fill" type="number" min="20" max="80" value="48" required>
+        </div>
+        <div class="field river">
+          <label for="river">Tukucha shift (min)</label>
+          <input id="river" type="number" min="-20" max="20" value="0" required>
+        </div>
+        <div class="field">
+          <label for="warning">Rain warning</label>
+          <select id="warning">
+            <option value="0.7">30% too low</option>
+            <option value="1" selected>Exact</option>
+            <option value="1.3">30% too high</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="laterals">Drain links</label>
+          <select id="laterals">
+            <option value="0" selected>Direct</option>
+            <option value="0.45">0.45 m pipes</option>
+            <option value="0.6">0.60 m pipes</option>
+          </select>
+        </div>
+        <button class="primary" type="submit">Run experiment ↗</button>
+      </form>
+    </section>
+
+    <div class="runline"><span id="source"></span><span id="input-echo"></span><span id="run-status" role="status"></span><button id="nearest" class="quiet" type="button" hidden></button>
+      <div class="stage-tools"><button type="button" class="quiet" id="stage-settings" aria-expanded="false" aria-controls="controls">Storm settings</button><button type="button" class="quiet" id="exit-stage">Exit stage</button></div>
+    </div>
+    <div class="workspace">
+      <section class="map" aria-labelledby="map-title">
+        <header class="map-header">
+          <div><p class="eyebrow">CANDIDATE ROOFS · MODELED DRAIN LINKS</p><h2 id="map-title">Maitighar → Tukucha</h2></div>
+          <div class="map-clock"><span class="map-time" id="map-time"></span><small id="river-stage"></small></div>
+        </header>
+        <div class="map-geography">
+          <canvas id="network" role="img" aria-label="Maitighar buildings and roads, Tukucha Khola, and modeled drain connections. Hover or click a site, the junction or the outfall for live readings."></canvas>
+          <div id="map-readout" class="map-readout" hidden></div>
+          <div class="map-zoom" role="group" aria-label="Map zoom">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="zoom-reset" aria-label="Reset map view">⟲</button>
+          </div>
+          <a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-main">
+            <button id="play" type="button" aria-label="Play timeline"><span aria-hidden="true">▶</span></button>
+            <div class="track">
+              <canvas id="weather" aria-hidden="true"></canvas>
+              <input id="time" type="range" min="0" max="119" value="0" aria-label="Storm minute">
+            </div>
+          </div>
+          <div id="chapters" class="chapters" aria-label="Storm milestones"></div>
+        </div>
+      </section>
+
+      <section class="decision" aria-labelledby="decision-title">
+        <header class="decision-header"><h2 id="decision-title">Tank control</h2>
+          <div class="policy-switch" role="group" aria-label="Compare the same storm at this minute">
+            <button type="button" data-policy="N" aria-pressed="false">Shutoff off</button><button type="button" data-policy="I" aria-pressed="true">Shutoff on</button>
+          </div>
+        </header>
+        <div class="depth"><span>Junction depth</span><div><strong id="budget"></strong><small> / 1.07 m shutoff</small></div></div>
+        <canvas id="profile" role="img" aria-label="Side view of the drain: water in the Maitighar manhole against the shutoff level and the road, flow through the 600 mm pinch, and the Tukucha level"></canvas>
+        <div id="tanks"></div>
+        <p class="storage-summary" id="storage-summary"></p>
+      </section>
+    </div>
+
+    <section class="comparison" aria-labelledby="compare-title">
+      <div class="comparison-header">
+        <div><p class="eyebrow">EPA SWMM 5.2.4 · DYNAMIC WAVE</p><h2 id="compare-title">Maitighar junction overflow</h2></div>
+        <p id="difference"></p>
+      </div>
+      <div class="comparison-body">
+        <div class="graph">
+          <canvas id="results-chart" role="img" aria-label="Cumulative modeled junction flooding across the storm and recovery. Click the chart to jump to a minute."></canvas>
+          <div class="chart-key"><span>Cumulative m³</span><span>Storm minute</span></div>
+        </div>
+        <div><div id="scores" class="scores" aria-label="Inspect a drainage case"></div></div>
+      </div>
+    </section>
+
+    <div class="bottom">
+      <details>
+        <summary>Evidence &amp; stress test</summary>
+        <p id="exact-scores"></p>
+        <p id="decision-note"></p>
+        <table class="tank-evidence">
+          <thead><tr><th scope="col">Tank / decision</th><th scope="col">Mapped roofs</th><th scope="col">Target</th><th scope="col">Modeled</th></tr></thead>
+          <tbody id="outlets"></tbody>
+        </table>
+        <p id="storage-evidence"></p>
+        <p id="audit"></p>
+        <p><strong>No perfect forecast needed.</strong> The controller never sees future rain. At minute 0 it receives one heavy-rain warning, the storm total over the next 90 minutes, with no timing. Both active policies use the same warning, drain level, tanks and gravity outlets. Shutoff on closes the valves when junction depth reaches 1.07 m. With shutoff off, the warning-driven releases continue.</p>
+        <p><strong>Fresh storms.</strong> Four unseen rain profiles, warnings 30% low, exact and 30% high, three starting fills and three river timings: 108 paired cases at each routing step, 45 of them with overflow. Shutoff on beat passive tanks in all 45 and cut their total overflow 23.8%. Against shutoff off it won 43 of 45 and cut total overflow 19.5% (522 m³). Results match at 1 s and 2 s routing steps. Host reserves stayed intact in every run.</p>
+        <p><strong>Travel time.</strong> With each site draining through its own 0.45 or 0.60 m lateral pipe, 1.3 times its straight-line distance to the junction, shutoff on still cut total overflow 38–42% against passive tanks and 67% against ordinary drainage.</p>
+        <p><strong>Bigger catchments.</strong> Growing the background catchment from 2.9 to 10 ha with participation scaled to match, each cubic metre of tank kept 0.9–1.1 m³ of water off the street. <a href="hydraulics/shutoff-fresh.csv">Fresh storm results</a> · <a href="hydraulics/robustness.csv">Robustness results</a></p>
+        <p><strong>Passive outlet check.</strong> In the reference storm, fixed openings of 12%, 18% and 26% gave 37.03, 27.79 and 29.03 m³ of junction overflow. Shutoff on gave 9.23 m³.</p>
+        <p>Version 1 compared a shared release allocator against independent tanks on a 648-pair holdout. Independent tanks with a high-water shutoff matched or beat it, so this version uses them. In the 1,800-pair sizing study, shifting storage toward the larger roof cut aggregate overflow 9.4% at fixed total capacity. <a href="archive/v1/index.html">Version 1 experiment</a></p>
+        <p>Each host chooses a reserve below its valve sill. The proposed pilot traces roof drains with campus facilities teams and instruments a consenting site with the drainage operator.</p>
+        <p>In July 2026 a Maitighar investigation reported a 600 mm narrowing and recommended retention storage. The pilot would survey the receiving drain and trace participating roofs. <a href="https://english.ratopati.com/story/71990/campaign-to-unblock-maitighars-sewerage-system-and-remove-encroachments-to-begin-from-saturday">Maitighar study reporting</a></p>
+        <p>The 27 saved scenarios use mapped roof footprints and a 900 → 600 → 900 mm drain with a time-varying Tukucha boundary. Dashed site connections show proposed routing. Pipe alignment, levels, background runoff, tank details and boundary levels are model inputs. Roof areas are horizontal projections in EPSG:32645.</p>
+      </details>
+      <button type="button" class="quiet" id="replay">Open reference replay</button>
+    </div>
+  </main>
+</body>
+</html>
